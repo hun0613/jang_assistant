@@ -34,10 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
 const CreateCartPage = () => {
   return (
     <>
+      {/* 같은 z-index에서는 뒤에 렌더링된 모달이 위에 표시된다. 나중에 열리는 이어서 장보기 모달이 가려지지 않도록 먼저 렌더링한다 */}
+      <CreateCartGuideModalComp />
       <PageTemplate title={'장바구니 생성'} description={'이걸 보면서 장 볼 예정이에요!'}>
         <CreateCartFormComp />
       </PageTemplate>
-      <CreateCartGuideModalComp />
     </>
   );
 };
