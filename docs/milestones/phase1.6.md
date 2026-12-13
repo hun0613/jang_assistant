@@ -22,7 +22,7 @@
 | #57 | 장보기 페이지 동적 라우트 → 쿼리 파라미터 방식 전환 | `/shopping/[id]` → `/shopping?id=` 전환, SSR 패칭을 클라이언트 패칭으로 변경, NotFound 처리 및 정적 metadata 적용 | ⏳ 대기 |
 | #58 | Next.js 정적 export 전환 및 앱인토스 SDK 세팅 | `output: 'export'`, `images.unoptimized` 설정, `@apps-in-toss/web-framework` 설치 및 `apps-in-toss.config.ts` 작성, 샌드박스 동작 확인 | ⏳ 대기 |
 | #59 | anonKey 기반 사용자 식별 적용 | `sessions.anon_key` 컬럼 추가, 실행 환경 판별 유틸 작성, 앱인토스에서는 anonKey / 웹에서는 기존 세션 방식으로 분기 (fallback 포함) | ⏳ 대기 |
-| #60 | 앱인토스 출시 준비 및 배포 | 출시 체크리스트 검토, 금지 사항 점검, 콘솔 등록 정보 준비, 번들 업로드 및 QR 테스트, 출시 요청 | ⏳ 대기 |
+| #60 | 앱인토스 출시 준비 및 배포 | 출시 체크리스트 검토, 금지 사항 점검, 콘솔 등록 정보 준비, 번들 업로드 및 QR 테스트, 출시 요청, Supabase 자동 일시정지 대응 | ⏳ 대기 |
 
 ## 작업 순서
 
