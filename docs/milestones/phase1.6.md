@@ -18,7 +18,7 @@
 
 | 이슈 번호 | Title | Description | 상태 |
 |-----------|-------|-------------|------|
-| #56 | Server Actions → 클라이언트 Supabase 호출로 전환 | 정적 export 대응을 위해 `src/actions/`의 'use server' 함수를 클라이언트 호출 방식으로 전환. 기존 시그니처 최대 유지 | ⏳ 대기 |
+| #56 | Server Actions → 클라이언트 Supabase 호출로 전환 | 정적 export 대응을 위해 `src/actions/`의 'use server' 함수를 클라이언트 호출 방식으로 전환. 기존 시그니처 최대 유지 | ✅ 완료 |
 | #57 | 장보기 페이지 동적 라우트 → 쿼리 파라미터 방식 전환 | `/shopping/[id]` → `/shopping?id=` 전환, SSR 패칭을 클라이언트 패칭으로 변경, NotFound 처리 및 정적 metadata 적용 | ⏳ 대기 |
 | #58 | Next.js 정적 export 전환 및 앱인토스 SDK 세팅 | `output: 'export'`, `images.unoptimized` 설정, `@apps-in-toss/web-framework` 설치 및 `apps-in-toss.config.ts` 작성, 샌드박스 동작 확인 | ⏳ 대기 |
 | #59 | anonKey 기반 사용자 식별 적용 | `sessions.anon_key` 컬럼 추가, 실행 환경 판별 유틸 작성, 앱인토스에서는 anonKey / 웹에서는 기존 세션 방식으로 분기 (fallback 포함) | ⏳ 대기 |

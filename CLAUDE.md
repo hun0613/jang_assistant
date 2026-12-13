@@ -78,6 +78,7 @@ src/
 │   ├── carts/      # CartListHeaderAtom, CartListItemAtom
 │   ├── layouts/    # PageAtom, SectionAtom
 │   ├── popups/     # PopupAtom
+│   ├── spinners/   # SpinnerAtom
 │   ├── texts/      # TitleTextAtom, DescriptionTextAtom
 │   └── images/
 ├── molecules/      # 분자 (Atom 조합)
@@ -89,6 +90,7 @@ src/
     ├── shoppings/
     ├── createCarts/
     ├── layouts/
+    ├── notFound/
     └── utils/
 ```
 
@@ -159,7 +161,7 @@ src/
 ├── hooks/        # 커스텀 훅 (usePopup, useSticky 등)
 ├── utils/        # 유틸 함수 (domUtil, storageUtil)
 ├── constants/    # 상수
-└── actions/      # Server actions
+└── apis/         # Supabase 데이터 접근 모듈 (클라이언트/서버 공용, 정적 export 대응)
 ```
 
 ### 디자인 토큰 (tailwind.config.ts)
