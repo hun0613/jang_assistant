@@ -35,3 +35,18 @@ export const updateCart = async (cartId: number, updates: { title?: string; memo
   if (error) throw new Error(error.message);
   return data;
 };
+
+/** 세션에서 해당 상태의 가장 최근 장바구니를 조회한다. 없으면 null */
+export const getLatestCartBySessionId = async (sessionId: string, status: CART_STATUS) => {
+  const { data, error } = await supabase
+    .from('carts')
+    .select('*')
+    .eq('session_id', sessionId)
+    .eq('status', status)
+    .order('updated_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data;
+};

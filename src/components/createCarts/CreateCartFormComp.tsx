@@ -12,7 +12,8 @@ import { useEffect, useRef, useState } from 'react';
 import usePopup from '@/hooks/popup/usePopup';
 import StartShoppingGuideModalComp from './StartShoppingGuideModalComp';
 import ResumeShoppingModalComp from './ResumeShoppingModalComp';
-import { getOrCreateSessionId } from '@/utils/sessionUtil';
+import { findAnonKeyCartId, getOrCreateSessionId } from '@/utils/sessionUtil';
+import { isAppsInToss } from '@/utils/appsInTossUtil';
 import { createCart, getCartById, updateCart } from '@/apis/carts/cartApi';
 import { createCartItem, deleteCartItem, getCartItemsByCartId } from '@/apis/cartItems/cartItemApi';
 import { CART_STATUS } from '@/enums/carts/cartEnums';
@@ -125,11 +126,13 @@ const CreateCartFormComp = () => {
   useEffect(() => {
     const loadDraftCart = async () => {
       const storedDraftId = localStorageUtil.get(DRAFT_CART_ID_KEY);
-      if (!storedDraftId) return;
+      if (!storedDraftId && !isAppsInToss()) return;
 
       setRestoring(true);
       try {
-        const draftId = Number(storedDraftId);
+        const draftId = storedDraftId ? Number(storedDraftId) : await findAnonKeyCartId(CART_STATUS.CREATED);
+        if (!draftId) return;
+
         const [cart, items] = await Promise.all([
           getCartById(draftId),
           getCartItemsByCartId(draftId) as Promise<CartItemType[]>,
@@ -137,6 +140,7 @@ const CreateCartFormComp = () => {
         if (cart && cart.status === CART_STATUS.CREATED) {
           cartIdRef.current = cart.id;
           setCartId(cart.id);
+          localStorageUtil.set(DRAFT_CART_ID_KEY, String(cart.id));
           reset({ title: cart.title || '', memo: cart.memo || '', items });
         } else {
           localStorageUtil.remove(DRAFT_CART_ID_KEY);
@@ -155,11 +159,15 @@ const CreateCartFormComp = () => {
   useEffect(() => {
     const checkShoppingCart = async () => {
       const storedShoppingId = localStorageUtil.get(SHOPPING_CART_ID_KEY);
-      if (!storedShoppingId) return;
+      if (!storedShoppingId && !isAppsInToss()) return;
 
       try {
-        const cart = await getCartById(Number(storedShoppingId));
+        const targetCartId = storedShoppingId ? Number(storedShoppingId) : await findAnonKeyCartId(CART_STATUS.SHOPPING);
+        if (!targetCartId) return;
+
+        const cart = await getCartById(targetCartId);
         if (cart && cart.status === CART_STATUS.SHOPPING) {
+          localStorageUtil.set(SHOPPING_CART_ID_KEY, String(cart.id));
           setShoppingCartId(cart.id);
           handleOpenResumeShoppingGuideModal();
         } else {
