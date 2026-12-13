@@ -1,6 +1,6 @@
 'use client';
 
-import { createSession, getSession } from '@/actions/sessions/sessionActions';
+import { createSession, getSession } from '@/apis/sessions/sessionApi';
 import { localStorageUtil } from './storageUtil';
 
 const SESSION_ID_KEY = 'sessionId';

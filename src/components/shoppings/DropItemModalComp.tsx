@@ -5,7 +5,7 @@ import { CART_ITEM_STATUS } from '@/enums/carts/cartEnums';
 import { CartItemType } from '@/types/carts/cartType';
 import Image from 'next/image';
 import { useState } from 'react';
-import { updateCartItem } from '@/actions/cartItems/cartItemActions';
+import { updateCartItem } from '@/apis/cartItems/cartItemApi';
 
 type DropItemModalProps = {
   dropItemOption: {

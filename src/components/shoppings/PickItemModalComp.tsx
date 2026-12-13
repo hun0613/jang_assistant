@@ -11,7 +11,7 @@ import { CartItemType } from '@/types/carts/cartType';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { updateCartItem } from '@/actions/cartItems/cartItemActions';
+import { updateCartItem } from '@/apis/cartItems/cartItemApi';
 
 type PickItemModalCompProps = {
   updateItemOption: {

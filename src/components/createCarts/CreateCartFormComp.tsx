@@ -13,8 +13,8 @@ import usePopup from '@/hooks/popup/usePopup';
 import StartShoppingGuideModalComp from './StartShoppingGuideModalComp';
 import ResumeShoppingModalComp from './ResumeShoppingModalComp';
 import { getOrCreateSessionId } from '@/utils/sessionUtil';
-import { createCart, getCartById, updateCart } from '@/actions/carts/cartActions';
-import { createCartItem, deleteCartItem, getCartItemsByCartId } from '@/actions/cartItems/cartItemActions';
+import { createCart, getCartById, updateCart } from '@/apis/carts/cartApi';
+import { createCartItem, deleteCartItem, getCartItemsByCartId } from '@/apis/cartItems/cartItemApi';
 import { CART_STATUS } from '@/enums/carts/cartEnums';
 import SpinnerAtom, { SPINNER_SIZE } from '@/atoms/spinners/SpinnerAtom';
 

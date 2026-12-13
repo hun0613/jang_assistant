@@ -6,7 +6,7 @@ import TitleTextAtom from '@/atoms/texts/TitleTextAtom';
 import ProgressBarAtom from '@/atoms/bars/ProgressBarAtom';
 import DescriptionTextAtom from '@/atoms/texts/DescriptionTextAtom';
 import { useRouter } from 'next/navigation';
-import { updateCart } from '@/actions/carts/cartActions';
+import { updateCart } from '@/apis/carts/cartApi';
 import { CART_STATUS } from '@/enums/carts/cartEnums';
 import { localStorageUtil } from '@/utils/storageUtil';
 
