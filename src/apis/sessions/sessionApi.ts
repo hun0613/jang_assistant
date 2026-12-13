@@ -1,5 +1,3 @@
-'use server';
-
 import { supabase } from '@/utils/supabaseUtil';
 
 export const createSession = async () => {

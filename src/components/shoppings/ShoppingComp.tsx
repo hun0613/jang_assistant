@@ -17,7 +17,7 @@ import FloatingMemoButtonComp from './FloatingMemoButtonComp';
 import usePopup from '@/hooks/popup/usePopup';
 import CompleteShoppingGuideModalComp from './CompleteShoppingGuideModalComp';
 import ShoppingUsageGuideModalComp from './ShoppingUsageGuideModalComp';
-import { createCartItem } from '@/actions/cartItems/cartItemActions';
+import { createCartItem } from '@/apis/cartItems/cartItemApi';
 
 type ShoppingCompProps = {
   cartId: number;

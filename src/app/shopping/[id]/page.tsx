@@ -1,5 +1,5 @@
-import { getCartById } from '@/actions/carts/cartActions';
-import { getCartItemsByCartId } from '@/actions/cartItems/cartItemActions';
+import { getCartById } from '@/apis/carts/cartApi';
+import { getCartItemsByCartId } from '@/apis/cartItems/cartItemApi';
 import ShoppingComp from '@/components/shoppings/ShoppingComp';
 import { CartItemType, CartType } from '@/types/carts/cartType';
 import PageTemplate from '@/templates/layouts/PageTemplate';

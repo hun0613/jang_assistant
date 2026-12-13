@@ -4,7 +4,7 @@ import TitleTextAtom from '@/atoms/texts/TitleTextAtom';
 import ButtonAtom, { BUTTON_COLOR } from '@/atoms/buttons/ButtonAtom';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateCart } from '@/actions/carts/cartActions';
+import { updateCart } from '@/apis/carts/cartApi';
 import { CART_STATUS } from '@/enums/carts/cartEnums';
 import { localStorageUtil } from '@/utils/storageUtil';
 

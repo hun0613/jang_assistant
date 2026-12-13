@@ -1,5 +1,3 @@
-'use server';
-
 import { supabase } from '@/utils/supabaseUtil';
 import { CART_STATUS } from '@/enums/carts/cartEnums';
 

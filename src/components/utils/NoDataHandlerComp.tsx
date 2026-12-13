@@ -1,6 +1,6 @@
 'use client';
 
-import { getCartById } from '@/actions/carts/cartActions';
+import { getCartById } from '@/apis/carts/cartApi';
 import { notFound, useParams } from 'next/navigation';
 import { useEffect } from 'react';
 
