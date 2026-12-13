@@ -10,8 +10,7 @@
     "test": "vitest",
     "lint": "next lint",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "chromatic": "npx chromatic --project-token=chpt_0d2823e4dfd5d6e"
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.13.0",
