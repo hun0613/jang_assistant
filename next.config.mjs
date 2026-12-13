@@ -9,6 +9,13 @@ const nextConfig = {
   },
   // /shopping → /shopping/index.html 구조로 생성하여 정적 호스팅 호환성 확보
   trailingSlash: true,
+  // dev:ait 실행 시에만 앱인토스 SDK를 devtools mock으로 대체
+  webpack: (config, { dev }) => {
+    if (dev && process.env.NEXT_PUBLIC_AIT_DEVTOOLS === 'true') {
+      config.resolve.alias['@apps-in-toss/web-framework$'] = '@apps-in-toss/devtools/mock/3x';
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
