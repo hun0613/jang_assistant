@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/shopping/:id",
+      "destination": "/shopping?id=:id",
+      "permanent": true
+    }
+  ]
+}
