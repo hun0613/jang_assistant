@@ -1,8 +1,13 @@
 {
   "redirects": [
     {
-      "source": "/shopping/:id",
-      "destination": "/shopping?id=:id",
+      "source": "/shopping/:id(\\d+)",
+      "destination": "/shopping/?id=:id",
+      "permanent": true
+    },
+    {
+      "source": "/shopping/:id(\\d+)/",
+      "destination": "/shopping/?id=:id",
       "permanent": true
     }
   ]
