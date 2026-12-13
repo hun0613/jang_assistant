@@ -31,7 +31,7 @@ const StartShoppingGuideModalComp: React.FC<StartShoppingGuideModalProps> = (pro
       await updateCart(cartId, { status: CART_STATUS.SHOPPING });
       localStorageUtil.set('shoppingCartId', String(cartId));
       localStorageUtil.remove('draftCartId');
-      router.push(`/shopping/${cartId}`);
+      router.push(`/shopping?id=${cartId}`);
     } finally {
       setLoading(false);
     }

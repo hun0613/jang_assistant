@@ -32,7 +32,7 @@ const ResumeShoppingModalComp: React.FC<ResumeShoppingModalProps> = (props) => {
 
   const handleResume = () => {
     if (!shoppingCartId) return;
-    router.push(`/shopping/${shoppingCartId}`);
+    router.push(`/shopping?id=${shoppingCartId}`);
   };
 
   return (
