@@ -13,6 +13,8 @@ const nextConfig = {
   webpack: (config, { dev }) => {
     if (dev && process.env.NEXT_PUBLIC_AIT_DEVTOOLS === 'true') {
       config.resolve.alias['@apps-in-toss/web-framework$'] = '@apps-in-toss/devtools/mock/3x';
+      // dev와 webpack 캐시를 공유하면 이전 실행의 SDK/mock이 그대로 로드되므로 캐시를 사용하지 않는다
+      config.cache = false;
     }
     return config;
   },
