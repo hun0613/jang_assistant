@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import usePopup from '@/hooks/popup/usePopup';
 import StartShoppingGuideModalComp from './StartShoppingGuideModalComp';
 import ResumeShoppingModalComp from './ResumeShoppingModalComp';
-import { findAnonKeyCartId, getOrCreateSessionId } from '@/utils/sessionUtil';
+import { findAnonKeyCartId, getOrCreateSessionId, restoreSessionId } from '@/utils/sessionUtil';
 import { isAppsInToss } from '@/utils/appsInTossUtil';
 import { createCart, getCartById, updateCart } from '@/apis/carts/cartApi';
 import { createCartItem, deleteCartItem, getCartItemsByCartId } from '@/apis/cartItems/cartItemApi';
@@ -130,6 +130,7 @@ const CreateCartFormComp = () => {
 
       setRestoring(true);
       try {
+        await restoreSessionId();
         const draftId = storedDraftId ? Number(storedDraftId) : await findAnonKeyCartId(CART_STATUS.CREATED);
         if (!draftId) return;
 
@@ -162,6 +163,7 @@ const CreateCartFormComp = () => {
       if (!storedShoppingId && !isAppsInToss()) return;
 
       try {
+        await restoreSessionId();
         const targetCartId = storedShoppingId ? Number(storedShoppingId) : await findAnonKeyCartId(CART_STATUS.SHOPPING);
         if (!targetCartId) return;
 

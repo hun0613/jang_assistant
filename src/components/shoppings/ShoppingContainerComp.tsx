@@ -9,6 +9,7 @@ import PageTemplate from '@/templates/layouts/PageTemplate';
 import NotFoundComp from '@/components/notFound/NotFoundComp';
 import SpinnerAtom, { SPINNER_SIZE } from '@/atoms/spinners/SpinnerAtom';
 import ShoppingComp from './ShoppingComp';
+import { restoreSessionId } from '@/utils/sessionUtil';
 
 const PAGE_TITLE_PREFIX = '장비서:슬기로운 장보기 생활';
 
@@ -32,6 +33,7 @@ const ShoppingContainerComp: React.FC = () => {
     const fetchShoppingData = async () => {
       setData({ status: 'loading' });
       try {
+        await restoreSessionId();
         const [cart, items] = await Promise.all([
           getCartById(cartId) as Promise<CartType>,
           getCartItemsByCartId(cartId) as Promise<CartItemType[]>,

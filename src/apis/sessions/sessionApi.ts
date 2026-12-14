@@ -1,7 +1,7 @@
 import { supabase } from '@/utils/supabaseUtil';
 
-export const createSession = async () => {
-  const { data, error } = await supabase.from('sessions').insert({}).select().single();
+export const createSession = async (): Promise<string> => {
+  const { data, error } = await supabase.rpc('create_session');
 
   if (error) throw new Error(error.message);
   return data;

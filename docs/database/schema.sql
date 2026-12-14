@@ -36,17 +36,62 @@ CREATE TABLE IF NOT EXISTS cart_items (
 CREATE INDEX IF NOT EXISTS idx_carts_session_id ON carts(session_id);
 CREATE INDEX IF NOT EXISTS idx_cart_items_cart_id ON cart_items(cart_id);
 
--- RLS (Row Level Security)
--- 현재: anon 전체 허용 (로그인 미구현)
--- TODO: 로그인 구현 시 세션/유저 기반 정책으로 교체
-ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "anon_sessions" ON sessions FOR ALL TO anon USING (true) WITH CHECK (true);
+-- ========================================
+-- 세션 식별 함수 (#66)
+-- 앱은 모든 요청의 x-session-id 헤더에 세션 ID를 담아 보낸다
+-- ========================================
+-- 요청 헤더의 세션 ID를 반환한다. 헤더가 없거나 uuid 형식이 아니면 NULL
+CREATE OR REPLACE FUNCTION public.request_session_id()
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT CASE
+    WHEN h.value ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN h.value::uuid
+  END
+  FROM (SELECT nullif(current_setting('request.headers', true), '')::json ->> 'x-session-id' AS value) AS h;
+$$;
 
-ALTER TABLE carts ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "anon_carts" ON carts FOR ALL TO anon USING (true) WITH CHECK (true);
+-- 웹 익명 세션을 생성하고 ID를 반환한다
+CREATE OR REPLACE FUNCTION public.create_session()
+RETURNS uuid
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  INSERT INTO public.sessions DEFAULT VALUES RETURNING id;
+$$;
 
-ALTER TABLE cart_items ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "anon_cart_items" ON cart_items FOR ALL TO anon USING (true) WITH CHECK (true);
+REVOKE ALL ON FUNCTION public.request_session_id() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.create_session() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.request_session_id() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_session() TO anon, authenticated;
+
+-- ========================================
+-- RLS (Row Level Security) (#66)
+-- 요청 헤더의 세션이 소유한 데이터만 접근할 수 있다
+-- 세션 생성은 함수로만 가능하고, 수정 / 삭제는 허용하지 않는다
+-- ========================================
+ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "anon_sessions" ON public.sessions;
+DROP POLICY IF EXISTS "own_session_select" ON public.sessions;
+CREATE POLICY "own_session_select" ON public.sessions FOR SELECT TO anon
+  USING (id = (SELECT public.request_session_id()));
+
+ALTER TABLE public.carts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "anon_carts" ON public.carts;
+DROP POLICY IF EXISTS "own_carts" ON public.carts;
+CREATE POLICY "own_carts" ON public.carts FOR ALL TO anon
+  USING (session_id = (SELECT public.request_session_id()))
+  WITH CHECK (session_id = (SELECT public.request_session_id()));
+
+ALTER TABLE public.cart_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "anon_cart_items" ON public.cart_items;
+DROP POLICY IF EXISTS "own_cart_items" ON public.cart_items;
+CREATE POLICY "own_cart_items" ON public.cart_items FOR ALL TO anon
+  USING (EXISTS (SELECT 1 FROM public.carts c WHERE c.id = cart_id AND c.session_id = (SELECT public.request_session_id())))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.carts c WHERE c.id = cart_id AND c.session_id = (SELECT public.request_session_id())));
 
 -- ========================================
 -- 앱인토스 사용자 식별키(anonKey) ↔ 세션 매핑 (#59)
