@@ -5,19 +5,41 @@ import { createSession, getOrCreateSessionIdByAnonKey, getSession } from '@/apis
 import { CART_STATUS } from '@/enums/carts/cartEnums';
 import { getAnonKey } from './appsInTossUtil';
 import { localStorageUtil } from './storageUtil';
+import { setRequestSessionId } from './supabaseUtil';
 
 const SESSION_ID_KEY = 'sessionId';
 
-/** anonKey로 세션 ID를 가져온다. 앱인토스 환경이 아니거나 실패하면 undefined */
-const getAnonKeySessionId = async (): Promise<string | undefined> => {
-  const anonKey = await getAnonKey();
-  if (!anonKey) return undefined;
+let anonKeySessionPromise: Promise<string | undefined> | undefined;
 
-  try {
-    return await getOrCreateSessionIdByAnonKey(anonKey);
-  } catch {
-    return undefined;
+/**
+ * anonKey로 세션 ID를 가져온다. 앱인토스 환경이 아니거나 실패하면 undefined
+ * - 동시 호출과 페이지 이동 시 중복 요청을 막기 위해 결과를 공유하고, 실패하면 다음 호출에서 다시 시도한다
+ */
+const getAnonKeySessionId = (): Promise<string | undefined> => {
+  if (!anonKeySessionPromise) {
+    anonKeySessionPromise = (async () => {
+      try {
+        const anonKey = await getAnonKey();
+        return anonKey ? await getOrCreateSessionIdByAnonKey(anonKey) : undefined;
+      } catch {
+        return undefined;
+      }
+    })().then((sessionId) => {
+      if (!sessionId) anonKeySessionPromise = undefined;
+      return sessionId;
+    });
   }
+  return anonKeySessionPromise;
+};
+
+/**
+ * 기존 세션을 찾아 요청에 적용한다. 새로 생성하지는 않으며, 없으면 undefined
+ * - 저장된 장바구니를 조회하기 전에 반드시 호출해야 한다
+ */
+export const restoreSessionId = async (): Promise<string | undefined> => {
+  const sessionId = (await getAnonKeySessionId()) ?? localStorageUtil.get(SESSION_ID_KEY) ?? undefined;
+  if (sessionId) setRequestSessionId(sessionId);
+  return sessionId;
 };
 
 /**
@@ -28,32 +50,34 @@ export const findAnonKeyCartId = async (status: CART_STATUS): Promise<number | u
   const sessionId = await getAnonKeySessionId();
   if (!sessionId) return undefined;
 
+  setRequestSessionId(sessionId);
   const cart = await getLatestCartBySessionId(sessionId, status);
   return cart?.id;
 };
 
 /**
- * 익명 세션 ID를 가져오거나 새로 생성한다.
+ * 익명 세션 ID를 가져오거나 새로 생성하고 요청에 적용한다.
  * - 앱인토스 환경이면 anonKey에 연결된 세션을 사용하고, 실패하면 아래 방식으로 대체
  * - localStorage에 sessionId가 있으면 DB에서 검증 후 반환
  * - 없거나 DB에 존재하지 않으면 새로 생성
  */
 export const getOrCreateSessionId = async (): Promise<string> => {
-  const anonKeySessionId = await getAnonKeySessionId();
-  if (anonKeySessionId) return anonKeySessionId;
+  const restoredId = await restoreSessionId();
 
-  const storedId = localStorageUtil.get(SESSION_ID_KEY);
+  if (restoredId) {
+    // anonKey 세션은 DB 함수가 반환한 값이므로 다시 검증하지 않는다
+    if (restoredId === (await anonKeySessionPromise)) return restoredId;
 
-  if (storedId) {
     try {
-      const session = await getSession(storedId);
+      const session = await getSession(restoredId);
       if (session) return session.id;
     } catch {
       // 저장된 세션이 DB에 없으면 새로 생성
     }
   }
 
-  const newSession = await createSession();
-  localStorageUtil.set(SESSION_ID_KEY, newSession.id);
-  return newSession.id;
+  const newSessionId = await createSession();
+  localStorageUtil.set(SESSION_ID_KEY, newSessionId);
+  setRequestSessionId(newSessionId);
+  return newSessionId;
 };
